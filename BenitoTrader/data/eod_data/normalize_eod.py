@@ -33,18 +33,40 @@ for ticker in tickers[0]:
     # filtra por data
     eod = eod[(eod['Date'] >= initial_date) & (eod['Date'] <= final_date)]
 
+    # carrega os dias de bolsa abertas
+    open_days = pd.read_csv('BenitoTrader/data/open_days.csv', header=None)
+
+    # coloca o valor '-1234' em todos os dias que estão em open_days, estão entre initial_date e final_date e não estão em eod
+    new_rows = []
+    for date in open_days[0]:
+        if date not in eod['Date'].values:
+            if date >= initial_date and date <= final_date:
+                new_rows.append({'Date': date, 'Close': -1234, 'MA_5': -1234, 'MA_10': -1234, 'MA_20': -1234, 'MA_30': -1234})
+
+    # Criar um DataFrame para as novas linhas
+    new_df = pd.DataFrame(new_rows)
+
     # calcula as médias móveis
     eod_ma = calculate_moving_averages(eod)
-    eod_ma = eod_ma[['Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30']]
+    eod_ma = eod_ma[['Date', 'Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30']]
     
-
     # normaliza os valores de eod_ma com sklearn.preprocessing.MinMaxScaler
     scaler = MinMaxScaler()
-    eod_ma= scaler.fit_transform(eod_ma)
-    eod_ma = pd.DataFrame(eod_ma, columns=['Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30'])
+    # normalize as colunas de eod_ma exceto a coluna 'Date'
+    eod_ma.iloc[:, 1:] = scaler.fit_transform(eod_ma.iloc[:, 1:])
+    eod_ma = pd.DataFrame(eod_ma, columns=['Date', 'Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30'])
+
+    # Concatenar os DataFrames
+    eod_ma = pd.concat([eod_ma, new_df], ignore_index=True)
+
+    # ordena por data
+    eod_ma = eod_ma.sort_values(by='Date')
+
+    # preencher os valores NaN com -1234
+    eod_ma = eod_ma.fillna(-1234)
 
     # salva o arquivo normalizado
-    eod_ma.to_csv(output_eod_data_path + ticker + '.csv', index=False)
+    eod_ma.to_csv(output_eod_data_path + ticker + '.csv', index=True)
 
 
 

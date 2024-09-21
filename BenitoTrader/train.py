@@ -4,15 +4,16 @@ import os
 import torch as torch
 from load_data import load_relation_data, load_EOD_data
 from evaluator import evaluate
-from model import get_loss, RelationLSTM
+from model import get_loss, BenitoModel
 
 
 np.random.seed(20240307)
 torch.random.manual_seed(20240307)
 device = torch.device("cuda") if torch.cuda.is_available() else 'cpu'
 
-data_path = 'data/2013-01-01'
-market_name = 'NASDAQ'
+data_path = 'BenitoTrader/data/eod_data/ibovespa_normalized_data/'
+tickers_path = 'BenitoTrader/data/composicao_ibovespa.csv'
+relation_path = 'BenitoTrader/data/wikidata/fake_relation.json'
 relation_name = 'wikidata'  # or sector_industry
 parameters = {'seq': 16, 'unit': 64, 'alpha': 0.1}
 epochs = 50
@@ -20,22 +21,22 @@ valid_index = 756
 test_index = 1008
 fea_dim = 5
 steps = 1
-tickers_fname = market_name + '_tickers_qualify_dr-0.98_min-5_smooth.csv'
 
-tickers = np.genfromtxt(os.path.join(data_path, '..', tickers_fname), dtype=str, delimiter='\t', skip_header=False)
+tickers = np.genfromtxt(os.path.join(tickers_path), dtype=str, delimiter='\t', skip_header=False)
 batch_size = len(tickers)
 print('#tickers selected:', len(tickers))
-eod_data, mask_data, gt_data, price_data = load_EOD_data(data_path, market_name, tickers, steps)
+print('tickers:', tickers)
+eod_data, mask_data, gt_data, price_data = load_EOD_data(data_path, tickers, steps)
 trade_dates = mask_data.shape[1]
 # relation data
-rname_tail = {'sector_industry': '_industry_relation.npy', 'wikidata': '_wiki_relation.npy'}
+# rname_tail = {'sector_industry': '_industry_relation.npy', 'wikidata': '_wiki_relation.npy'}
 rel_encoding, rel_mask = load_relation_data(
-    os.path.join(data_path, '..', 'relation', relation_name, market_name + rname_tail[relation_name])
+    os.path.join(relation_path)
 )
 print('relation encoding shape:', rel_encoding.shape)
 print('relation mask shape:', rel_mask.shape)
 
-model = RelationLSTM(
+model = BenitoModel(
     batch_size=batch_size,
     rel_encoding=rel_encoding,
     rel_mask=rel_mask
