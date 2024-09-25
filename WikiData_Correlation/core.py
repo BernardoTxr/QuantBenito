@@ -19,7 +19,7 @@ def get_wikidata_article(itemId):
     else:
         return response.text
 
-### build_properties_dict(current item_id, list of parameters, wikidata query)
+### build_properties_dict(item_keylist of parameters, wikidata query)
 #      
 #       parameters is a tuple of three items:
 #         param[0] is the parameter key
@@ -27,33 +27,33 @@ def get_wikidata_article(itemId):
 #       
 ###
 
-def build_correlation_dict(item_id, params: list[tuple[str, list]], data):
+def build_correlation_dict(item_key, params: list[tuple[str, list]], data):
     correlation: dict = {}
-    correlation[item_id] = {}
+    correlation[item_key] = {}
     
     for param in params:
         if param[0] in data:
-            if param[0] not in correlation[item_id]:
-                correlation[item_id][param[0]] = []
+            if param[0] not in correlation[item_key]:
+                correlation[item_key][param[0]] = []
             
             for d in data[param[0]]:
-                correlation[item_id][param[0]].append(d["value"]["content"])
+                correlation[item_key][param[0]].append(d["value"]["content"])
 
             if param[1] is not None:
-                for d in correlation[item_id][param[0]]:
+                for d in correlation[item_key][param[0]]:
                     tuple_list = []
                     for p in param[1]:
                         tuple_list.append((p, []))
                     sec_data = get_wikidata_article(d)
                     # Recursively get the correlation dict
-                    nested_correlation = build_correlation_dict(item_id, tuple_list, sec_data)
+                    nested_correlation = build_correlation_dict(item_key, tuple_list, sec_data)
                     
                     # Merge inner dictionaries
-                    for key in nested_correlation[item_id]:
-                        if key in correlation[item_id]:
-                            correlation[item_id][key].extend(nested_correlation[item_id][key])
+                    for key in nested_correlation[item_key]:
+                        if key in correlation[item_key]:
+                            correlation[item_key][key].extend(nested_correlation[item_key][key])
                         else:
-                            correlation[item_id][key] = nested_correlation[item_id][key]
+                            correlation[item_key][key] = nested_correlation[item_key][key]
                        
     return correlation
 
