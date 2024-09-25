@@ -1,5 +1,6 @@
 import random
 import numpy as np
+import pandas as pd
 import os
 import torch as torch
 from load_data import load_relation_data, load_EOD_data
@@ -16,8 +17,8 @@ tickers_path = 'BenitoTrader/data/composicao_ibovespa.csv'
 relation_path = 'BenitoTrader/data/wikidata/correlation.npy'
 parameters = {'seq': 16, 'unit': 64, 'alpha': 0.1} # seq: comprimento da sequencia, unit: numero de unidades da camada oculta, alpha: peso da loss de ranking
 epochs = 10
-valid_index = 756
-test_index = 1008
+valid_index = 1500
+test_index = 1900
 fea_dim = 5 # numero de features eod
 steps = 1 # diferença de tempo entre o preço atual e o preço do futuro usada para calcular a porcentagem de variação
 
@@ -29,6 +30,12 @@ trade_dates = mask_data.shape[1]
 rel_encoding, rel_mask = load_relation_data(
     os.path.join(relation_path)
 )
+# put eod_data, mask_data, price_data, gt_data, rel_encoding, rel_mask to csv
+np.savetxt('eod_data.csv', eod_data[1], delimiter=',')
+np.savetxt('mask_data.csv', mask_data, delimiter=',')
+np.savetxt('price_data.csv', price_data, delimiter=',')
+np.savetxt('gt_data.csv', gt_data, delimiter=',')
+np.savetxt('rel_encoding.csv', rel_encoding[0], delimiter=',')
 print('relation encoding shape:', rel_encoding.shape)
 print('relation mask shape:', rel_mask.shape)
 
@@ -80,7 +87,9 @@ def get_batch(offset=None):
 model = BenitoModel(
     batch_size=batch_size,
     rel_encoding=rel_encoding,
-    rel_mask=rel_mask
+    rel_mask=rel_mask,
+    fea_dim=fea_dim,
+    hidden_dim=parameters['unit']
 ).to(device)
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 best_valid_loss = np.inf

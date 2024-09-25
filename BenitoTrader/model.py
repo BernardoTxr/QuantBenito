@@ -38,19 +38,18 @@ The class has the following attributes:
 '''
 
 class BenitoModel(nn.Module):
-    def __init__(self, batch_size, rel_encoding, rel_mask):
+    def __init__(self, batch_size, rel_encoding, rel_mask, fea_dim, hidden_dim):
         super().__init__()
         self.batch_size = batch_size
-        self.lstm = nn.LSTM(5, 64, batch_first=True) # lstm de pré-processamento dos inputs que cria o embedding de tamanho 64 a partir de 5 features
-        self.graph_layer = GraphLayer(64, rel_encoding, rel_mask) # camada de grafo de message passing
-        self.fc = nn.Linear(64, 1) # camada linear que transforma um embedding de tamanho 64 para um escalar
+        self.lstm = nn.LSTM(fea_dim, hidden_dim, batch_first=True) # lstm de pré-processamento dos inputs que cria o embedding de tamanho 64 a partir de 5 features
+        self.graph_layer = GraphLayer(hidden_dim, rel_encoding, rel_mask) # camada de grafo de message passing
+        self.fc = nn.Linear(hidden_dim, 1) # camada linear que transforma um embedding de tamanho 64 para um escalar
     
     def forward(self, inputs):
         x, _ = self.lstm(inputs) # inputs é (batch_size, sequence_length, 5)
         x = x[:, -1, :] # seleciona apenas o último embedding do output do lstm, isto é, terá forma (batch_size, 64)
         outputs_graph = self.graph_layer(x) # aplica a camada de grafo em x e gera um outputs_graph de forma, igualmente, (batch_size, 64)
         prediction = F.leaky_relu(self.fc(outputs_graph)) # aplica a camada linear e a função de ativação leaky_relu para gerar a predição de tamanho (batch_size, 1)
-        # obs - pelo visto, a predição é de apenas um escalar.. não deveria ser de uma lista? 
         return prediction
 
 def get_loss(prediction, ground_truth, base_price, mask, batch_size, alpha):
