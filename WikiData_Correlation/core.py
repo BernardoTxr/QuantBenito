@@ -74,8 +74,9 @@ def build_correlation_array(correlation_dict):
                     relations[sub_key][relation] = []
                 relations[sub_key][relation].append(key)
 
+
     for _, sub_dict in relations.items():
-        arr = np.zeros((n, n))
+        arr = np.identity(n)
         for sub_key, corr_list in sub_dict.items():
             for i, item in enumerate(corr_list):
                 for j, jtem in enumerate(corr_list):
