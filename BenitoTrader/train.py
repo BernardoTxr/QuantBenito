@@ -13,39 +13,24 @@ device = torch.device("cuda") if torch.cuda.is_available() else 'cpu'
 
 data_path = 'BenitoTrader/data/eod_data/ibovespa_normalized_data/'
 tickers_path = 'BenitoTrader/data/composicao_ibovespa.csv'
-relation_path = 'BenitoTrader/data/wikidata/fake_relation.json'
-relation_name = 'wikidata'  # or sector_industry
-parameters = {'seq': 16, 'unit': 64, 'alpha': 0.1}
-epochs = 50
+relation_path = 'BenitoTrader/data/wikidata/correlation.npy'
+parameters = {'seq': 16, 'unit': 64, 'alpha': 0.1} # seq: comprimento da sequencia, unit: numero de unidades da camada oculta, alpha: peso da loss de ranking
+epochs = 10
 valid_index = 756
 test_index = 1008
-fea_dim = 5
-steps = 1
+fea_dim = 5 # numero de features eod
+steps = 1 # diferença de tempo entre o preço atual e o preço do futuro usada para calcular a porcentagem de variação
 
 tickers = np.genfromtxt(os.path.join(tickers_path), dtype=str, delimiter='\t', skip_header=False)
 batch_size = len(tickers)
 print('#tickers selected:', len(tickers))
-print('tickers:', tickers)
 eod_data, mask_data, gt_data, price_data = load_EOD_data(data_path, tickers, steps)
 trade_dates = mask_data.shape[1]
-# relation data
-# rname_tail = {'sector_industry': '_industry_relation.npy', 'wikidata': '_wiki_relation.npy'}
 rel_encoding, rel_mask = load_relation_data(
     os.path.join(relation_path)
 )
 print('relation encoding shape:', rel_encoding.shape)
 print('relation mask shape:', rel_mask.shape)
-
-model = BenitoModel(
-    batch_size=batch_size,
-    rel_encoding=rel_encoding,
-    rel_mask=rel_mask
-).to(device)
-optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
-best_valid_loss = np.inf
-best_valid_perf = None
-best_test_perf = None
-batch_offsets = np.arange(start=0, stop=valid_index, dtype=int)
 
 
 def validate(start_index, end_index):
@@ -92,6 +77,16 @@ def get_batch(offset=None):
         np.expand_dims(price_data[:, offset + seq_len - 1], axis=1),
         np.expand_dims(gt_data[:, offset + seq_len + steps - 1], axis=1))
 
+model = BenitoModel(
+    batch_size=batch_size,
+    rel_encoding=rel_encoding,
+    rel_mask=rel_mask
+).to(device)
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+best_valid_loss = np.inf
+best_valid_perf = None
+best_test_perf = None
+batch_offsets = np.arange(start=0, stop=valid_index, dtype=int)
 
 # train loop
 for epoch in range(epochs):

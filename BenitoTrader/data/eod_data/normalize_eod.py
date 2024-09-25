@@ -65,8 +65,11 @@ for ticker in tickers[0]:
     # preencher os valores NaN com -1234
     eod_ma = eod_ma.fillna(-1234)
 
+    # dropando a data
+    eod_ma = eod_ma.drop(columns='Date')
+
     # salva o arquivo normalizado
-    eod_ma.to_csv(output_eod_data_path + ticker + '.csv', index=True)
+    eod_ma.to_csv(output_eod_data_path + ticker + '.csv', index=True, header=False)
 
 
 

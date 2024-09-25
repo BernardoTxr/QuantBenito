@@ -42,6 +42,8 @@ def load_EOD_data(data_path, tickers, steps=1):
 
 def load_relation_data(relation_file):
     relation_encoding = np.load(relation_file)
+    # TEMPORÁRIO: mudar entrada do belga depois
+    relation_encoding = np.moveaxis(relation_encoding, 0, -1)
     print('relation encoding shape:', relation_encoding.shape)
     rel_shape = [relation_encoding.shape[0], relation_encoding.shape[1]]
     mask_flags = np.equal(np.zeros(rel_shape, dtype=int),
