@@ -26,7 +26,7 @@ tickers = pd.read_csv(tickers_path, header=None)
 
 # lê os arquivos de eod_data
 for ticker in tickers[0]:
-    print(ticker)
+    #print(ticker)
     # lê eod de ticker
     eod = pd.read_csv(eod_data_path + ticker + '.csv')
 
@@ -50,10 +50,10 @@ for ticker in tickers[0]:
     eod_ma = calculate_moving_averages(eod)
     eod_ma = eod_ma[['Date', 'Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30']]
     
-    # normaliza os valores de eod_ma com sklearn.preprocessing.MinMaxScaler
-    scaler = MinMaxScaler()
-    # normalize as colunas de eod_ma exceto a coluna 'Date'
-    eod_ma.iloc[:, 1:] = scaler.fit_transform(eod_ma.iloc[:, 1:])
+    # normaliza as colunas de eod_ma exceto a coluna 'Date' usando x / max(x)
+    eod_ma.iloc[:, 1:] = eod_ma.iloc[:, 1:].apply(lambda x: x / x.max())
+
+    # reconstruir o DataFrame com os nomes das colunas
     eod_ma = pd.DataFrame(eod_ma, columns=['Date', 'Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30'])
 
     # Concatenar os DataFrames
@@ -64,6 +64,13 @@ for ticker in tickers[0]:
 
     # preencher os valores NaN com -1234
     eod_ma = eod_ma.fillna(-1234)
+
+    # printa se eod_ma tem menos que 2236 linhas
+    if len(eod_ma) < 2236:
+        print(f'{ticker} tem menos que 2236 linhas')
+
+    # descarta as primeiras 30 linhas
+    eod_ma = eod_ma[30:]
 
     # dropando a data
     eod_ma = eod_ma.drop(columns='Date')

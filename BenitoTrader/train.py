@@ -6,6 +6,8 @@ import torch as torch
 from load_data import load_relation_data, load_EOD_data
 from evaluator import evaluate
 from model import get_loss, BenitoModel
+import warnings
+warnings.simplefilter("error")
 
 
 np.random.seed(20240307)
@@ -16,7 +18,7 @@ data_path = 'BenitoTrader/data/eod_data/ibovespa_normalized_data/'
 tickers_path = 'BenitoTrader/data/composicao_ibovespa.csv'
 relation_path = 'BenitoTrader/data/wikidata/correlation.npy'
 parameters = {'seq': 16, 'unit': 64, 'alpha': 0.1} # seq: comprimento da sequencia, unit: numero de unidades da camada oculta, alpha: peso da loss de ranking
-epochs = 10
+epochs = 30
 valid_index = 1500
 test_index = 1900
 fea_dim = 5 # numero de features eod
@@ -132,12 +134,12 @@ for epoch in range(epochs):
     val_loss, val_reg_loss, val_rank_loss, val_perf = validate(valid_index, test_index)
     print('Valid : loss:{} reg_loss:{} rank_loss:{}'.format(val_loss, val_reg_loss, val_rank_loss))
     print('\t Valid performance:', val_perf)
-
+    '''
     # show performance on valid set
     test_loss, test_reg_loss, test_rank_loss, test_perf = validate(test_index, trade_dates)
     print('Test: loss:{} reg_loss:{} rank_loss:{}'.format(test_loss, test_reg_loss, test_rank_loss))
     print('\t Test performance:', test_perf)
-
+    
     # best result
     if val_loss < best_valid_loss:
         best_valid_loss = val_loss
@@ -148,3 +150,8 @@ for epoch in range(epochs):
         print('Better valid loss:', best_valid_loss)
 print('\nBest Valid performance:', best_valid_perf)
 print('Best Test performance:', best_test_perf)
+'''
+
+# salvando o modelo
+torch.save(model, 'BenitoTrader/model.pth')
+
