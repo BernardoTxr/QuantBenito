@@ -30,13 +30,13 @@ for ticker in tickers[0]:
     # lê open days
     open_days = pd.read_csv('BenitoTrader/data/eod_data/open_days.csv', header=None)
 
-    # para todos os valores que estão em open days e não estão em df, adicione uma linha com NaN
-    for open_day in open_days[0]:
-        if open_day not in df['Date'].values:
-            new_row = {'Date': open_day, 'Open': np.nan, 'High': np.nan, 'Low': np.nan, 'Close': np.nan, 'Adj Close': np.nan, 'Volume': np.nan}
-            df = pd.concat([df, new_row], ignore_index=True)
+    # adicione um header 'Date' para o DataFrame 'open_days'
+    open_days.columns = ['Date']
 
-    # ordena pela data
+    # Faz o merge do DataFrame 'df' com 'open_days' para garantir que todos os dias estejam presentes
+    df = pd.merge(open_days, df, on='Date', how='inner')
+
+    # Ordena pela data
     df = df.sort_values(by='Date')
 
     # create a column with df['Close'] and name as the ticker
