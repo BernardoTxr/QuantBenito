@@ -242,5 +242,9 @@ plt.legend()
 # salve a imagem
 plt.savefig(backtesting_output_path + 'portfolio_values.png')
 
+# salvar yaml
+with open(backtesting_output_path + 'backtesting_config.yml', 'w') as file:
+    yaml.dump(config, file)
+
 sys.stdout.close()
 sys.stdout = sys.__stdout__
