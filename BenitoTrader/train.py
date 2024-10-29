@@ -14,14 +14,14 @@ np.random.seed(20240307)
 torch.random.manual_seed(20240307)
 device = torch.device("cuda") if torch.cuda.is_available() else 'cpu'
 
-data_path = 'BenitoTrader/data/eod_data/ibovespa_normalized_data/'
+data_path = 'BenitoTrader/data/eod_data/ibovespa_normalized_data/1_feature/'
 tickers_path = 'BenitoTrader/data/composicao_ibovespa.csv'
 relation_path = 'BenitoTrader/data/wikidata/correlation.npy'
-parameters = {'seq': 16, 'unit': 64, 'alpha': 0.1} # seq: comprimento da sequencia, unit: numero de unidades da camada oculta, alpha: peso da loss de ranking
-epochs = 30
+parameters = {'seq': 50, 'unit': 32, 'alpha': 0.1} # seq: comprimento da sequencia, unit: numero de unidades da camada oculta, alpha: peso da loss de ranking
+epochs = 60
 valid_index = 1500
 test_index = 1900
-fea_dim = 5 # numero de features eod
+fea_dim = 1 # numero de features eod
 steps = 1 # diferença de tempo entre o preço atual e o preço do futuro usada para calcular a porcentagem de variação
 
 tickers = np.genfromtxt(os.path.join(tickers_path), dtype=str, delimiter='\t', skip_header=False)
@@ -122,7 +122,6 @@ for epoch in range(epochs):
         tra_loss += cur_loss.item()
         tra_reg_loss += cur_reg_loss.item()
         tra_rank_loss += cur_rank_loss.item()
-
     # train loss
     # loss = reg_loss(mse) + alpha*rank_loss
     tra_loss = tra_loss / (valid_index - parameters['seq'] - steps + 1)
@@ -135,7 +134,7 @@ for epoch in range(epochs):
     print('Valid : loss:{} reg_loss:{} rank_loss:{}'.format(val_loss, val_reg_loss, val_rank_loss))
     print('\t Valid performance:', val_perf)
     '''
-    # show performance on valid set
+    # show performance on test set
     test_loss, test_reg_loss, test_rank_loss, test_perf = validate(test_index, trade_dates)
     print('Test: loss:{} reg_loss:{} rank_loss:{}'.format(test_loss, test_reg_loss, test_rank_loss))
     print('\t Test performance:', test_perf)
