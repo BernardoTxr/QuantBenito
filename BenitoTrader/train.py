@@ -2,49 +2,57 @@ import random
 import numpy as np
 import pandas as pd
 import os
-import torch as torch
+import torch
+import yaml
 from load_data import load_relation_data, load_EOD_data
 from evaluator import evaluate
 from model import get_loss, BenitoModel
 import warnings
+
 warnings.simplefilter("error")
 
+# Load configuration from YAML
+with open('conf/train_config.yml', 'r') as file:
+    config = yaml.safe_load(file)
 
+# Set random seeds
 np.random.seed(20240307)
 torch.random.manual_seed(20240307)
 device = torch.device("cuda") if torch.cuda.is_available() else 'cpu'
 
-data_path = 'BenitoTrader/data/eod_data/ibovespa_normalized_data/1_feature/'
-tickers_path = 'BenitoTrader/data/composicao_ibovespa.csv'
-relation_path = 'BenitoTrader/data/wikidata/correlation.npy'
-parameters = {'seq': 50, 'unit': 32, 'alpha': 0.1} # seq: comprimento da sequencia, unit: numero de unidades da camada oculta, alpha: peso da loss de ranking
-epochs = 60
-valid_index = 1500
-test_index = 1900
-fea_dim = 1 # numero de features eod
-steps = 1 # diferença de tempo entre o preço atual e o preço do futuro usada para calcular a porcentagem de variação
+# Load data paths and parameters from config
+data_path = config['data']['data_path']
+tickers_path = config['data']['tickers_path']
+relation_path = config['data']['relation_path']
+model_output_path = config['data']['model_output_path']
+parameters = config['model']
+epochs = config['training']['epochs']
+valid_index = config['data']['valid_index']
+test_index = config['data']['test_index']
+fea_dim = config['data']['fea_dim']
+steps = config['data']['steps']
 
+# Load tickers and EOD data
 tickers = np.genfromtxt(os.path.join(tickers_path), dtype=str, delimiter='\t', skip_header=False)
-batch_size = len(tickers)
+batch_size = len(tickers)  # Automatically set batch size based on tickers
 print('#tickers selected:', len(tickers))
+
 eod_data, mask_data, gt_data, price_data = load_EOD_data(data_path, tickers, steps)
 trade_dates = mask_data.shape[1]
-rel_encoding, rel_mask = load_relation_data(
-    os.path.join(relation_path)
-)
-# put eod_data, mask_data, price_data, gt_data, rel_encoding, rel_mask to csv
-np.savetxt('eod_data.csv', eod_data[1], delimiter=',')
-np.savetxt('mask_data.csv', mask_data, delimiter=',')
-np.savetxt('price_data.csv', price_data, delimiter=',')
-np.savetxt('gt_data.csv', gt_data, delimiter=',')
-np.savetxt('rel_encoding.csv', rel_encoding[0], delimiter=',')
+rel_encoding, rel_mask = load_relation_data(os.path.join(relation_path))
+
+# Save data to CSV
+#np.savetxt('eod_data.csv', eod_data[1], delimiter=',')
+#np.savetxt('mask_data.csv', mask_data, delimiter=',')
+#np.savetxt('price_data.csv', price_data, delimiter=',')
+#np.savetxt('gt_data.csv', gt_data, delimiter=',')
+#np.savetxt('rel_encoding.csv', rel_encoding[0], delimiter=',')
 print('relation encoding shape:', rel_encoding.shape)
 print('relation mask shape:', rel_mask.shape)
 
-
 def validate(start_index, end_index):
     """
-    get loss on validate/test set
+    Get loss on validate/test set
     """
     with torch.no_grad():
         cur_valid_pred = np.zeros([len(tickers), end_index - start_index], dtype=float)
@@ -73,7 +81,6 @@ def validate(start_index, end_index):
         cur_valid_perf = evaluate(cur_valid_pred, cur_valid_gt, cur_valid_mask)
     return loss, reg_loss, rank_loss, cur_valid_perf
 
-
 def get_batch(offset=None):
     if offset is None:
         offset = random.randrange(0, valid_index)
@@ -93,19 +100,19 @@ model = BenitoModel(
     fea_dim=fea_dim,
     hidden_dim=parameters['unit']
 ).to(device)
-optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+optimizer = torch.optim.Adam(model.parameters(), lr=config['training']['learning_rate'])
 best_valid_loss = np.inf
 best_valid_perf = None
 best_test_perf = None
 batch_offsets = np.arange(start=0, stop=valid_index, dtype=int)
 
-# train loop
+# Train loop
 for epoch in range(epochs):
     np.random.shuffle(batch_offsets)
     tra_loss = 0.0
     tra_reg_loss = 0.0
     tra_rank_loss = 0.0
-    # steps
+    # Steps
     for j in range(valid_index - parameters['seq'] - steps + 1):
         data_batch, mask_batch, price_batch, gt_batch = map(
             lambda x: torch.Tensor(x).to(device),
@@ -115,42 +122,23 @@ for epoch in range(epochs):
         prediction = model(data_batch)
         cur_loss, cur_reg_loss, cur_rank_loss, _ = get_loss(prediction, gt_batch, price_batch, mask_batch,
                                                             batch_size, parameters['alpha'])
-        # update model
+        # Update model
         cur_loss.backward()
         optimizer.step()
 
         tra_loss += cur_loss.item()
         tra_reg_loss += cur_reg_loss.item()
         tra_rank_loss += cur_rank_loss.item()
-    # train loss
-    # loss = reg_loss(mse) + alpha*rank_loss
+    # Train loss
     tra_loss = tra_loss / (valid_index - parameters['seq'] - steps + 1)
     tra_reg_loss = tra_reg_loss / (valid_index - parameters['seq'] - steps + 1)
     tra_rank_loss = tra_rank_loss / (valid_index - parameters['seq'] - steps + 1)
     print('\n\nTrain : loss:{} reg_loss:{} rank_loss:{}'.format(tra_loss, tra_reg_loss, tra_rank_loss))
 
-    # show performance on valid set
+    # Show performance on valid set
     val_loss, val_reg_loss, val_rank_loss, val_perf = validate(valid_index, test_index)
     print('Valid : loss:{} reg_loss:{} rank_loss:{}'.format(val_loss, val_reg_loss, val_rank_loss))
     print('\t Valid performance:', val_perf)
-    '''
-    # show performance on test set
-    test_loss, test_reg_loss, test_rank_loss, test_perf = validate(test_index, trade_dates)
-    print('Test: loss:{} reg_loss:{} rank_loss:{}'.format(test_loss, test_reg_loss, test_rank_loss))
-    print('\t Test performance:', test_perf)
-    
-    # best result
-    if val_loss < best_valid_loss:
-        best_valid_loss = val_loss
-        # In this place, remove some var that wouldn't be printed
-        # without copy.copy()
-        best_valid_perf = val_perf
-        best_test_perf = test_perf
-        print('Better valid loss:', best_valid_loss)
-print('\nBest Valid performance:', best_valid_perf)
-print('Best Test performance:', best_test_perf)
-'''
 
-# salvando o modelo
-torch.save(model, 'BenitoTrader/model.pth')
-
+# Save model
+torch.save(model, model_output_path)

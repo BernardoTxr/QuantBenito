@@ -1,0 +1,17 @@
+# Configurações para o modelo de trader
+data:
+  eod_data_path: 'data/eod_data/ibovespa_normalized_data/1_feature/'
+  tickers_path: 'data/composicao_ibovespa.csv'
+  model_path: 'backtesting/model2.pth'
+  open_days_path: 'data/open_days.csv'
+  steps: 1
+
+parameters:
+  seq: 50                     # Comprimento da sequência
+  unit: 32                    # Número de unidades da camada oculta
+  alpha: 0.1                  # Peso da loss de ranking
+
+portfolio:
+  initial_value: 1000         # Valor inicial do portfólio
+  initial_index: 1900         # Índice inicial para análise
+  final_index: 2100           # Índice final para análise
