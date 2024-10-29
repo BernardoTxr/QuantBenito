@@ -140,5 +140,25 @@ for epoch in range(epochs):
     print('Valid : loss:{} reg_loss:{} rank_loss:{}'.format(val_loss, val_reg_loss, val_rank_loss))
     print('\t Valid performance:', val_perf)
 
+# Verifica se existe model_i na folder model_output_path e cria uma pasta com o menor i inexistente
+i = 1
+while os.path.exists(model_output_path + 'model_' + str(i)):
+    i += 1
+model_output_path = model_output_path + 'model_' + str(i) + '/'
+os.makedirs(model_output_path)
+
 # Save model
-torch.save(model, model_output_path)
+torch.save(model, model_output_path + 'model.pth')
+
+# save yaml config file
+with open(model_output_path + 'train_config.yml', 'w') as file:
+    yaml.dump(config, file)
+
+# Save performance
+with open(model_output_path + 'performance.txt', 'w') as f:
+    f.write('Best valid performance: ' + str(best_valid_perf) + '\n')
+    f.write('Best test performance: ' + str(best_test_perf) + '\n')
+    f.write('Valid loss: ' + str(best_valid_loss) + '\n')
+
+# Save tickers
+np.savetxt(model_output_path + 'tickers.txt', tickers, fmt='%s')

@@ -2,8 +2,9 @@
 data:
   eod_data_path: 'data/eod_data/ibovespa_normalized_data/1_feature/'
   tickers_path: 'data/composicao_ibovespa.csv'
-  model_path: 'backtesting/model2.pth'
+  model_path: 'models/model_2/model2.pth'
   open_days_path: 'data/open_days.csv'
+  backtesting_output_path: 'backtesting_output/'
   steps: 1
 
 parameters:
