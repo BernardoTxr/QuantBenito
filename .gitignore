@@ -1,0 +1,8 @@
+# VSCode local configurations
+.vscode
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
