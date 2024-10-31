@@ -238,9 +238,10 @@ plt.plot(portfolio_value4, label='Comprar as 10 melhores ações')
 plt.plot(portfolio_value3, label='Investir igualmente em todas as ações')
 plt.plot([i for i in range(200)],ibovespa_normalized, label='Ibovespa')
 plt.legend()
+plt.tight_layout()
 
 # salve a imagem
-plt.savefig(backtesting_output_path + 'portfolio_values.png')
+plt.savefig(backtesting_output_path + 'portfolio_values.pdf')
 
 # salvar yaml
 with open(backtesting_output_path + 'backtesting_config.yml', 'w') as file:
