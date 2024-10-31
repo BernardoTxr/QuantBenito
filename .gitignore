@@ -6,3 +6,7 @@ tmp/
 temp/
 *.tmp
 *.temp
+
+# Python cache files
+__pycache__/
+*.pyc
