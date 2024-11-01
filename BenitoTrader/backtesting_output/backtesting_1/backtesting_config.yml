@@ -1,0 +1,15 @@
+data:
+  backtesting_output_path: backtesting_output/
+  eod_data_path: data/eod_data/ibovespa_normalized_data/1_feature/
+  model_path: models/model_2/model2.pth
+  open_days_path: data/open_days.csv
+  steps: 1
+  tickers_path: data/composicao_ibovespa.csv
+parameters:
+  alpha: 0.1
+  seq: 50
+  unit: 32
+portfolio:
+  final_index: 2100
+  initial_index: 1900
+  initial_value: 1000
