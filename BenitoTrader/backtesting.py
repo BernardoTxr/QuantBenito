@@ -236,11 +236,14 @@ plt.plot(portfolio_value, label='Comprar a melhor ação')
 plt.plot(portfolio_value2, label='Comprar as 5 melhores ações')
 plt.plot(portfolio_value4, label='Comprar as 10 melhores ações')
 plt.plot(portfolio_value3, label='Investir igualmente em todas as ações')
-plt.plot([i for i in range(200)],ibovespa_normalized, label='Ibovespa')
+plt.plot([i for i in range(200)], ibovespa_normalized, label='Ibovespa')
+plt.xlabel('Dia')
+plt.ylabel('Valor do Portfólio')
+plt.title('Performance dos Diferentes Portfólios')
 plt.legend()
 plt.tight_layout()
 
-# salve a imagem
+# salve o gráfico
 plt.savefig(backtesting_output_path + 'portfolio_values.pdf')
 
 # salvar yaml
