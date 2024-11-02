@@ -3,7 +3,9 @@ import yfinance as yf
 import matplotlib.pyplot as plt
 
 # lê composição do ibovespa presente no arquivo csv
-df = pd.read_csv("data/composicao_ibovespa.csv", delimiter=";", names=["TICKER"], index_col=False)
+df = pd.read_csv(
+    "data/composicao_ibovespa.csv", delimiter=";", names=["TICKER"], index_col=False
+)
 df["TICKER"]
 
 # Yahoo guarda todos os tickers da B3 com '.SA' no final
