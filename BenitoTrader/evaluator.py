@@ -2,10 +2,12 @@ import numpy as np
 
 
 def evaluate(prediction, ground_truth, mask, report=False):
-    assert ground_truth.shape == prediction.shape, 'shape mis-match'
+    assert ground_truth.shape == prediction.shape, "shape mis-match"
     performance = {}
     # mse
-    performance['mse'] = np.linalg.norm((prediction - ground_truth) * mask) ** 2 / np.sum(mask)
+    performance["mse"] = np.linalg.norm(
+        (prediction - ground_truth) * mask
+    ) ** 2 / np.sum(mask)
     mrr_top = 0.0
     all_miss_days_top = 0
     bt_long = 1.0
@@ -78,9 +80,9 @@ def evaluate(prediction, ground_truth, mask, report=False):
         bt_long10 += real_ret_rat_top10
 
     # 1/real position average
-    performance['mrrt'] = mrr_top / (prediction.shape[1] - all_miss_days_top)
+    performance["mrrt"] = mrr_top / (prediction.shape[1] - all_miss_days_top)
     # prediction best return ratio
-    performance['btl'] = bt_long
+    performance["btl"] = bt_long
     # prediction top 5 average ratio
     # performance['btl5'] = bt_long5
     # top 10 average
