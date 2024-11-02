@@ -10,9 +10,12 @@ from sklearn.preprocessing import MinMaxScaler
 # parâmetros
 initial_date = "2015-01-01"
 final_date = "2024-01-01"
-eod_data_path = "BenitoTrader/data/eod_data/ibovespa_data/"
-output_eod_data_path = "BenitoTrader/data/eod_data/ibovespa_normalized_data/1_feature/"
-tickers_path = "BenitoTrader/data/composicao_ibovespa.csv"
+eod_data_path = "data/eod_data/ibovespa_data/"
+output_eod_data_path = (
+    "data/eod_data/ibovespa_normalized_data/5_feature/"  # ou 1_feature
+)
+tickers_path = "data/tickers.csv"
+open_days_path = "data/open_days.csv"
 date_format = "%Y-%m-%d %H:%M:%S"
 
 
@@ -36,7 +39,7 @@ for ticker in tickers[0]:
     eod = eod[(eod["Date"] >= initial_date) & (eod["Date"] <= final_date)]
 
     # carrega os dias de bolsa abertas
-    open_days = pd.read_csv("BenitoTrader/data/open_days.csv", header=None)
+    open_days = pd.read_csv(open_days_path, header=None)
 
     # coloca o valor '-1234' em todos os dias que estão em open_days, estão entre initial_date e final_date e não estão em eod
     new_rows = []
@@ -85,8 +88,9 @@ for ticker in tickers[0]:
     # descarta as primeiras 30 linhas
     eod_ma = eod_ma[30:]
 
-    # dropando a data
-    eod_ma = eod_ma.drop(columns=["Date", "MA_5", "MA_10", "MA_20", "MA_30"])
+    # dropando a data - e OPTIONAL - dropando as médias móveis
+    # eod_ma = eod_ma.drop(columns=["Date", "MA_5", "MA_10", "MA_20", "MA_30"])
+    eod_ma = eod_ma.drop(columns=["Date"])
 
     # salva o arquivo normalizado
     eod_ma.to_csv(output_eod_data_path + ticker + ".csv", index=True, header=False)

@@ -173,6 +173,28 @@ for epoch in range(epochs):
     )
     print("\t Valid performance:", val_perf)
 
+    # show performance on valid set
+    test_loss, test_reg_loss, test_rank_loss, test_perf = validate(
+        test_index, trade_dates
+    )
+    print(
+        "Test: loss:{} reg_loss:{} rank_loss:{}".format(
+            test_loss, test_reg_loss, test_rank_loss
+        )
+    )
+    print("\t Test performance:", test_perf)
+
+    # best result
+    if val_loss < best_valid_loss:
+        best_valid_loss = val_loss
+        # In this place, remove some var that wouldn't be printed
+        # without copy.copy()
+        best_valid_perf = val_perf
+        best_test_perf = test_perf
+    print("Better valid loss:", best_valid_loss)
+print("\nBest Valid performance:", best_valid_perf)
+print("Best Test performance:", best_test_perf)
+
 # Verifica se existe model_i na folder model_output_path e cria uma pasta com o menor i inexistente
 i = 1
 while os.path.exists(model_output_path + "model_" + str(i)):
