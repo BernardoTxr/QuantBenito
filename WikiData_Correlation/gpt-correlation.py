@@ -1,4 +1,3 @@
-import core
 import numpy as np
 
 competitor_correlation = {
@@ -541,6 +540,21 @@ def adapt_geopolitical(dict_correlation:dict):
 
     return new_dict
 
+
+def build_corr_array(relations:dict):
+    key_list:list = []
+    key_list = list(relations['competitor_correlation'].keys())
+    n = len(key_list)
+    array = []
+    for _, sub_dict in relations.items():
+        arr = np.identity(n)
+        for sub_key, corr_list in sub_dict.items():
+            for i, item in enumerate(corr_list):
+                for j, jtem in enumerate(corr_list):
+                    arr[key_list.index(item)][key_list.index(jtem)] = 1
+        array.append(arr)          
+    return array
+
 new_geopolitical_correlation = adapt_geopolitical(geopolitical_correlation)
 
 correlation_graph = {
@@ -551,7 +565,6 @@ correlation_graph = {
    'geopolitical_correlation' : new_geopolitical_correlation
 }
 
-
-arr = core.build_correlation_array(correlation_graph)
+arr = build_corr_array(correlation_graph)
 np.save("./gpt-correlation.npy",arr)
 print(np.shape(arr))
