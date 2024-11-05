@@ -1,4 +1,5 @@
 import numpy as np
+import csv
 
 competitor_correlation = {
     'ALOS3': [],
@@ -545,6 +546,7 @@ def adapt_geopolitical(dict_correlation:dict):
 def build_corr_array(relations:dict):
     key_list:list = []
     key_list = list(relations['competitor_correlation'].keys())
+    generate_ticker_csv(key_list)
     n = len(key_list)
     array = []
     for _, sub_dict in relations.items():
@@ -563,6 +565,12 @@ def filter_dict(relations:dict, toBeRemoved:list):
         relations.pop(key, None)
     return relations
 
+def generate_ticker_csv(key_list:list):
+    with open('ticker_list.csv', mode='w', newline='') as file:
+        writer = csv.writer(file)
+        for key in key_list:
+            writer.writerow([key])
+
 new_geopolitical_correlation = adapt_geopolitical(geopolitical_correlation)
 
 correlation_graph = {
@@ -576,7 +584,6 @@ correlation_graph = {
 for _, sub_dict in correlation_graph.items():
     filter_dict(sub_dict, uncomplete_stocks)
 
-print(correlation_graph)
 arr = build_corr_array(correlation_graph)
 np.save("./gpt-correlation-new.npy",arr)
 print(np.shape(arr))
