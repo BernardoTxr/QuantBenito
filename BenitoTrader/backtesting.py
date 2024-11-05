@@ -138,6 +138,8 @@ for i in range(initial_index, final_index):
     print("best stock price: ", best_stock_price)
     n_acoes_comprada = portfolio_value[-1] / best_stock_price
 
+print(rank[:10])
+
 # Estratégia de comprar em D e vender em D+1 as 5 ações de maior rank
 portfolio_value2 = []
 n_acoes_comprada = (

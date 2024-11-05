@@ -14,29 +14,43 @@ The class has the following attributes:
 
 
 class GraphLayer(nn.Module):
-    def __init__(self, input_dim, rel_encoding, rel_mask):
+    def __init__(self, batch_size, input_dim, rel_encoding, rel_mask):
         super().__init__()
         self.input_dim = input_dim
+        self.batch_size = batch_size
         self.relation = nn.Parameter(
             torch.tensor(rel_encoding, dtype=torch.float32), requires_grad=False
         )  # fixo
         self.rel_mask = nn.Parameter(
             torch.tensor(rel_mask, dtype=torch.float32), requires_grad=False
         )  # fixo
+        self.all_one = nn.Parameter(
+            torch.ones(self.batch_size, 1, dtype=torch.float32), requires_grad=False
+        )
         self.rel_weight = nn.Linear(
             rel_encoding.shape[-1], 1
         )  # pega as features do vetor de relação e passa por uma camada linear
+        self.head_weight = nn.Linear(input_dim, 1)
+        self.tail_weight = nn.Linear(input_dim, 1)
 
     def forward(self, inputs):
         rel_weight = self.rel_weight(
             self.relation
         )  # calcula os pesos das relações (transforma o vetor multi-hot em um escalar)
+        """
         inner_weight = (
             inputs @ inputs.t()
         )  # calcula o produto interno dos inputs (matriz(n x n) de similaridade entre os inputs)
         weight = (
             inner_weight @ rel_weight[:, :, -1]
         )  # calcula o peso das relações ponderando a similaridade dos inputs com os pesos das relações
+        """
+        all_one = self.all_one
+        head_weight = self.head_weight(inputs)
+        tail_weight = self.tail_weight(inputs)
+        weight = (head_weight @ all_one.t() + all_one @ tail_weight.t()) + rel_weight[
+            :, :, -1
+        ]
         weight_masked = F.softmax(
             self.rel_mask + weight, dim=0
         )  # soma a máscara de relação com os pesos das relações e aplica a função softmax
@@ -65,13 +79,16 @@ class BenitoModel(nn.Module):
             fea_dim, hidden_dim, batch_first=True
         )  # lstm de pré-processamento dos inputs que cria o embedding de tamanho 64 a partir de 5 features
         self.graph_layer = GraphLayer(
-            hidden_dim, rel_encoding, rel_mask
+            batch_size, hidden_dim, rel_encoding, rel_mask
         )  # camada de grafo de message passing
         self.fc = nn.Linear(
-            hidden_dim, 1
+            hidden_dim * 2, 1
         )  # camada linear que transforma um embedding de tamanho 64 para um escalar
 
-    def forward(self, inputs):
+    def forward(
+        self,
+        inputs,
+    ):
         x, _ = self.lstm(inputs)  # inputs é (batch_size, sequence_length, 5)
         x = x[
             :, -1, :
@@ -79,9 +96,31 @@ class BenitoModel(nn.Module):
         outputs_graph = self.graph_layer(
             x
         )  # aplica a camada de grafo em x e gera um outputs_graph de forma, igualmente, (batch_size, 64)
+        outputs_cat = torch.cat([x, outputs_graph], dim=1)
         prediction = F.leaky_relu(
-            self.fc(outputs_graph)
+            self.fc(outputs_cat)
         )  # aplica a camada linear e a função de ativação leaky_relu para gerar a predição de tamanho (batch_size, 1)
+        return prediction
+
+
+class BenchmarkLSTM(nn.Module):
+    def __init__(self, batch_size, fea_dim, hidden_dim):
+        super().__init__()
+        self.batch_size = batch_size
+        self.lstm = nn.LSTM(
+            fea_dim, hidden_dim, batch_first=True
+        )  # LSTM com as mesmas características
+        self.fc = nn.Linear(
+            hidden_dim, 1
+        )  # Camada linear para transformar a saída da LSTM em um escalar
+
+    def forward(self, inputs):
+        # Passa os inputs pela LSTM
+        x, _ = self.lstm(inputs)  # inputs é (batch_size, sequence_length, fea_dim)
+        x = x[:, -1, :]  # Pega apenas o último embedding
+        prediction = F.leaky_relu(
+            self.fc(x)
+        )  # Aplica a camada linear e a função de ativação
         return prediction
 
 

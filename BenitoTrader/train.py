@@ -3,16 +3,20 @@ import numpy as np
 import pandas as pd
 import os
 import torch
+import torch.optim as optim
 import yaml
 from load_data import load_relation_data, load_EOD_data
 from evaluator import evaluate
-from model import get_loss, BenitoModel
+from model import get_loss, BenitoModel, BenchmarkLSTM
 import warnings
 
 warnings.simplefilter("error")
 
 # Load configuration from YAML
-with open("conf/train_config.yml", "r") as file:
+with open(
+    "conf/train_config.yml",
+    "r",
+) as file:
     config = yaml.safe_load(file)
 
 # Set random seeds
@@ -120,14 +124,19 @@ model = BenitoModel(
     fea_dim=fea_dim,
     hidden_dim=parameters["unit"],
 ).to(device)
-optimizer = torch.optim.Adam(model.parameters(), lr=config["training"]["learning_rate"])
+optimizer = torch.optim.Adam(
+    model.parameters(),
+    lr=config["training"]["learning_rate"],
+)
 best_valid_loss = np.inf
 best_valid_perf = None
 best_test_perf = None
 batch_offsets = np.arange(start=0, stop=valid_index, dtype=int)
 
 # Train loop
+testzin = []
 for epoch in range(epochs):
+    testzin = []
     np.random.shuffle(batch_offsets)
     tra_loss = 0.0
     tra_reg_loss = 0.0
@@ -151,6 +160,7 @@ for epoch in range(epochs):
         cur_loss.backward()
         optimizer.step()
 
+        testzin.append(cur_loss.item())
         tra_loss += cur_loss.item()
         tra_reg_loss += cur_reg_loss.item()
         tra_rank_loss += cur_rank_loss.item()
