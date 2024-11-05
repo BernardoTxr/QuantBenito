@@ -516,6 +516,7 @@ geopolitical_correlation = {
     'YDUQ3': [],  # Education with minimal international exposure
 }
 
+uncomplete_stocks = ['CRFB3', 'VAMO3', 'GMAT3', 'RDOR3', 'CURY3', 'VIVA3', 'ALOS3', 'HAPV3', 'AZUL4', 'BRAV3', 'RECV3', 'CXSE3', 'AURE3', 'NTCO3', 'ASAI3', 'AMBP3', 'RAIZ4', 'IRBR3', 'BPAC11', 'SMFT3', 'RAIL3', 'CMIN3', 'MOVI3', 'GGPS3', 'PETZ3', 'VBBR3', 'LWSA3', 'IGTI11']
 
 def adapt_geopolitical(dict_correlation:dict):
     # Create a new dictionary for subsidiary correlation
@@ -548,12 +549,19 @@ def build_corr_array(relations:dict):
     array = []
     for _, sub_dict in relations.items():
         arr = np.identity(n)
-        for sub_key, corr_list in sub_dict.items():
-            for i, item in enumerate(corr_list):
-                for j, jtem in enumerate(corr_list):
+        for _, corr_list in sub_dict.items():
+            for _, item in enumerate(corr_list):
+                if item not in key_list: continue
+                for _, jtem in enumerate(corr_list):
+                    if jtem not in key_list: continue
                     arr[key_list.index(item)][key_list.index(jtem)] = 1
         array.append(arr)          
     return array
+
+def filter_dict(relations:dict, toBeRemoved:list):
+    for key in toBeRemoved:
+        relations.pop(key, None)
+    return relations
 
 new_geopolitical_correlation = adapt_geopolitical(geopolitical_correlation)
 
@@ -565,6 +573,10 @@ correlation_graph = {
    'geopolitical_correlation' : new_geopolitical_correlation
 }
 
+for _, sub_dict in correlation_graph.items():
+    filter_dict(sub_dict, uncomplete_stocks)
+
+print(correlation_graph)
 arr = build_corr_array(correlation_graph)
-np.save("./gpt-correlation.npy",arr)
+np.save("./gpt-correlation-new.npy",arr)
 print(np.shape(arr))
