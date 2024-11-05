@@ -41,20 +41,20 @@ for ticker in tickers[0]:
     for date in open_days[0]:
         if date not in eod['Date'].values:
             if date >= initial_date and date <= final_date:
-                new_rows.append({'Date': date, 'Close': -1234, 'MA_5': -1234, 'MA_10': -1234, 'MA_20': -1234, 'MA_30': -1234})
+                new_rows.append({'Date': date, 'Open': -1234, 'Close': -1234, 'MA_5': -1234, 'MA_10': -1234, 'MA_20': -1234, 'MA_30': -1234})
 
     # Criar um DataFrame para as novas linhas
     new_df = pd.DataFrame(new_rows)
 
     # calcula as médias móveis
     eod_ma = calculate_moving_averages(eod)
-    eod_ma = eod_ma[['Date', 'Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30']]
+    eod_ma = eod_ma[['Date', 'Open', 'Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30']]
     
-    # normaliza as colunas de eod_ma exceto a coluna 'Date' usando x / max(x)
-    eod_ma.iloc[:, 1:] = eod_ma.iloc[:, 1:].apply(lambda x: x / x.max())
+    # normaliza as colunas de eod_ma exceto a coluna 'Date' e 'Open' usando x / max(x)
+    eod_ma.iloc[:, 2:] = eod_ma.iloc[:, 2:].apply(lambda x: x / x.max())
 
     # reconstruir o DataFrame com os nomes das colunas
-    eod_ma = pd.DataFrame(eod_ma, columns=['Date', 'Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30'])
+    eod_ma = pd.DataFrame(eod_ma, columns=['Date', 'Open', 'Close', 'MA_5', 'MA_10', 'MA_20', 'MA_30'])
 
     # Concatenar os DataFrames
     eod_ma = pd.concat([eod_ma, new_df], ignore_index=True)

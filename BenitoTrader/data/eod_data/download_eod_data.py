@@ -10,6 +10,7 @@ df["TICKER"]
 tickers = [i + ".SA" for i in df["TICKER"].to_list()]
 print(tickers)
 
-for ticker in tickers:
+for idx, ticker in enumerate(tickers):
     df = yf.download(ticker)
     df.to_csv(f"data/eod_data/ibovespa_data/{ticker[:-3]}.csv")
+    print(f"{idx + 1}/{len(tickers)}")
