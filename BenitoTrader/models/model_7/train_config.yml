@@ -1,0 +1,17 @@
+data:
+  data_path: data/eod_data/ibovespa_normalized_data/1_feature/
+  fea_dim: 1
+  model_output_path: models/
+  relation_path: data/relational_data/fake_correlation.npy
+  steps: 1
+  test_index: 1900
+  tickers_path: data/tickers.csv
+  valid_index: 1500
+model:
+  alpha: 0.2
+  seq: 32
+  unit: 16
+training:
+  batch_size: null
+  epochs: 30
+  learning_rate: 0.1

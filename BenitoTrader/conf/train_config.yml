@@ -1,19 +1,19 @@
 model:
-  seq: 32                # comprimento da sequência
-  unit: 32               # número de unidades da camada oculta
-  alpha: 0.2             # peso da loss de ranking
+  seq: 16                # comprimento da sequência
+  unit: 64               # número de unidades da camada oculta
+  alpha: 0.1             # peso da loss de ranking
 
 training:
-  epochs: 1         # número de épocas para treinamento
-  learning_rate: 0.1   # taxa de aprendizado
+  epochs: 50        # número de épocas para treinamento
+  learning_rate: 0.00001   # taxa de aprendizado
   batch_size: null       # será definido automaticamente com base nos tickers
 
 data:
-  data_path: 'data/eod_data/ibovespa_normalized_data/1_feature/'
-  tickers_path: 'data/composicao_ibovespa.csv'
-  relation_path: 'data/relational_data/correlation.npy'
+  data_path: 'data/eod_data/ibovespa_normalized_data/5_feature/'
+  tickers_path: 'data/tickers_completo.csv'
+  relation_path: 'data/relational_data/gpt-correlation-new.npy'
   model_output_path: 'models/'
   valid_index: 1500
   test_index: 1900
-  fea_dim: 1             # número de features EOD
+  fea_dim: 5             # número de features EOD
   steps: 1               # diferença de tempo para calcular a porcentagem de variação

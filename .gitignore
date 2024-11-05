@@ -1,0 +1,12 @@
+# VSCode local configurations
+.vscode
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Python cache files
+__pycache__/
+*.pyc
