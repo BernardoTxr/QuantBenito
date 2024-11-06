@@ -48,11 +48,6 @@ trade_dates = mask_data.shape[1]
 rel_encoding, rel_mask = load_relation_data(os.path.join(relation_path))
 
 # Save data to CSV
-# np.savetxt('eod_data.csv', eod_data[1], delimiter=',')
-# np.savetxt('mask_data.csv', mask_data, delimiter=',')
-# np.savetxt('price_data.csv', price_data, delimiter=',')
-# np.savetxt('gt_data.csv', gt_data, delimiter=',')
-# np.savetxt('rel_encoding.csv', rel_encoding[0], delimiter=',')
 print("relation encoding shape:", rel_encoding.shape)
 print("relation mask shape:", rel_mask.shape)
 
@@ -133,10 +128,14 @@ best_valid_perf = None
 best_test_perf = None
 batch_offsets = np.arange(start=0, stop=valid_index, dtype=int)
 
+total_tra_loss = []
+total_tra_reg_loss = []
+total_tra_rank_loss = []
+total_val_loss = []
+total_val_reg_loss = []
+total_val_rank_loss = []
 # Train loop
-testzin = []
 for epoch in range(epochs):
-    testzin = []
     np.random.shuffle(batch_offsets)
     tra_loss = 0.0
     tra_reg_loss = 0.0
@@ -160,7 +159,6 @@ for epoch in range(epochs):
         cur_loss.backward()
         optimizer.step()
 
-        testzin.append(cur_loss.item())
         tra_loss += cur_loss.item()
         tra_reg_loss += cur_reg_loss.item()
         tra_rank_loss += cur_rank_loss.item()
@@ -202,6 +200,15 @@ for epoch in range(epochs):
         best_valid_perf = val_perf
         best_test_perf = test_perf
     print("Better valid loss:", best_valid_loss)
+
+    # save loss values in vector
+    total_tra_loss.append(tra_loss)
+    total_tra_reg_loss.append(tra_reg_loss)
+    total_tra_rank_loss.append(tra_rank_loss)
+    total_val_loss.append(val_loss)
+    total_val_reg_loss.append(val_reg_loss)
+    total_val_rank_loss.append(val_rank_loss)
+
 print("\nBest Valid performance:", best_valid_perf)
 print("Best Test performance:", best_test_perf)
 
@@ -227,3 +234,11 @@ with open(model_output_path + "performance.txt", "w") as f:
 
 # Save tickers
 np.savetxt(model_output_path + "tickers.txt", tickers, fmt="%s")
+
+# save loss values
+np.savetxt(model_output_path + "tra_loss.txt", total_tra_loss)
+np.savetxt(model_output_path + "tra_reg_loss.txt", total_tra_reg_loss)
+np.savetxt(model_output_path + "tra_rank_loss.txt", total_tra_rank_loss)
+np.savetxt(model_output_path + "val_loss.txt", total_val_loss)
+np.savetxt(model_output_path + "val_reg_loss.txt", total_val_reg_loss)
+np.savetxt(model_output_path + "val_rank_loss.txt", total_val_rank_loss)

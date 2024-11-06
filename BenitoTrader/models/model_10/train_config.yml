@@ -1,0 +1,17 @@
+data:
+  data_path: data/eod_data/ibovespa_normalized_data/5_feature/
+  fea_dim: 5
+  model_output_path: models/
+  relation_path: data/relational_data/gpt-correlation-new.npy
+  steps: 1
+  test_index: 1900
+  tickers_path: data/tickers_completo.csv
+  valid_index: 1500
+model:
+  alpha: 0.1
+  seq: 16
+  unit: 64
+training:
+  batch_size: null
+  epochs: 50
+  learning_rate: 1.0e-05

@@ -1,7 +1,9 @@
+desc: 'comparando o com dados verdadeiros e fakes - dados fakes'
+
 model:
   seq: 16                # comprimento da sequência
   unit: 64               # número de unidades da camada oculta
-  alpha: 0.1             # peso da loss de ranking
+  alpha: 0.5            # peso da loss de ranking
 
 training:
   epochs: 50        # número de épocas para treinamento
@@ -10,8 +12,8 @@ training:
 
 data:
   data_path: 'data/eod_data/ibovespa_normalized_data/5_feature/'
-  tickers_path: 'data/tickers_completo.csv'
-  relation_path: 'data/relational_data/gpt-correlation-new.npy'
+  tickers_path: 'data/tickers.csv'
+  relation_path: 'data/relational_data/gpt-correlation.npy'
   model_output_path: 'models/'
   valid_index: 1500
   test_index: 1900

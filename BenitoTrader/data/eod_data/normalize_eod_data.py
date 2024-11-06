@@ -14,7 +14,7 @@ eod_data_path = "data/eod_data/ibovespa_data/"
 output_eod_data_path = (
     "data/eod_data/ibovespa_normalized_data/5_feature/"  # ou 1_feature
 )
-tickers_path = "data/tickers_completo.csv"
+tickers_path = "data/tickers.csv"
 open_days_path = "data/open_days.csv"
 date_format = "%Y-%m-%d %H:%M:%S"
 
@@ -44,7 +44,6 @@ for ticker in tickers[0]:
     # filtra por data
     eod = eod[(eod["Date"] >= initial_date) & (eod["Date"] <= final_date)]
 
-    """
     # coloca o valor '-1234' em todos os dias que estão em open_days, estão entre initial_date e final_date e não estão em eod
     new_rows = []
     for date in open_days[0]:
@@ -60,20 +59,21 @@ for ticker in tickers[0]:
                         "MA_30": -1234,
                     }
                 )
-    
+
     # Criar um DataFrame para as novas linhas
     new_df = pd.DataFrame(new_rows)
-    """
+
     # para cada ticker, verifica-se se há data em open_days entre initial e final date que não está em eod
     # se houver, pule o ticker e imprima o ticker
 
-    for date in open_days[0]:
-        if date not in eod["Date"].values:
-            if date >= initial_date and date <= final_date:
-                print(f"{ticker} não tem a data {date}")
-                tickers_faltando.append(ticker)
-                break
-
+    """
+        for date in open_days[0]:
+            if date not in eod["Date"].values:
+                if date >= initial_date and date <= final_date:
+                    print(f"{ticker} não tem a data {date}")
+                    tickers_faltando.append(ticker)
+                    break
+    """
     # calcula as médias móveis
     eod_ma = calculate_moving_averages(eod)
     eod_ma = eod_ma[["Date", "Close", "MA_5", "MA_10", "MA_20", "MA_30"]]
@@ -90,13 +90,13 @@ for ticker in tickers[0]:
     )
 
     # Concatenar os DataFrames
-    # eod_ma = pd.concat([eod_ma, new_df], ignore_index=True)
+    eod_ma = pd.concat([eod_ma, new_df], ignore_index=True)
 
     # ordena por data
     eod_ma = eod_ma.sort_values(by="Date")
 
     # preencher os valores NaN com -1234
-    # eod_ma = eod_ma.fillna(-1234)
+    eod_ma = eod_ma.fillna(-1234)
 
     # printa se eod_ma tem menos que 2236 linhas
     # if len(eod_ma) < 2236:
@@ -124,5 +124,5 @@ for ticker in tickers[0]:
         tickers_completos.append(ticker)
 
 # save normalization_dict
-with open("data/eod_data/normalization_dict.json", "w") as f:
-    json.dump(normalization_dict, f)
+# with open("data/eod_data/normalization_dict.json", "w") as f:
+# json.dump(normalization_dict, f)
