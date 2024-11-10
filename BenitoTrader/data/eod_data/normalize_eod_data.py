@@ -44,7 +44,6 @@ for ticker in tickers[0]:
     # filtra por data
     eod = eod[(eod["Date"] >= initial_date) & (eod["Date"] <= final_date)]
 
-    """
     # coloca o valor '-1234' em todos os dias que estão em open_days, estão entre initial_date e final_date e não estão em eod
     new_rows = []
     for date in open_days[0]:
@@ -63,7 +62,6 @@ for ticker in tickers[0]:
     
     # Criar um DataFrame para as novas linhas
     new_df = pd.DataFrame(new_rows)
-    """
     # para cada ticker, verifica-se se há data em open_days entre initial e final date que não está em eod
     # se houver, pule o ticker e imprima o ticker
 
@@ -90,17 +88,17 @@ for ticker in tickers[0]:
     )
 
     # Concatenar os DataFrames
-    # eod_ma = pd.concat([eod_ma, new_df], ignore_index=True)
+    eod_ma = pd.concat([eod_ma, new_df], ignore_index=True)
 
     # ordena por data
     eod_ma = eod_ma.sort_values(by="Date")
 
     # preencher os valores NaN com -1234
-    # eod_ma = eod_ma.fillna(-1234)
+    eod_ma = eod_ma.fillna(-1234)
 
     # printa se eod_ma tem menos que 2236 linhas
-    # if len(eod_ma) < 2236:
-    # print(f"{ticker} tem menos que 2236 linhas")
+    if len(eod_ma) < 2236:
+        print(f"{ticker} tem menos que 2236 linhas")
 
     # descarta as primeiras 30 linhas
     eod_ma = eod_ma[30:]
