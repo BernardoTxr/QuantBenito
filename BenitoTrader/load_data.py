@@ -16,7 +16,6 @@ def load_EOD_data(data_path, tickers, steps=1):
             delimiter=",",
             skip_header=False,
         )
-
         if index == 0:
             print("single EOD data shape:", single_EOD.shape)
             eod_data = np.zeros(
@@ -28,6 +27,7 @@ def load_EOD_data(data_path, tickers, steps=1):
                 [len(tickers), single_EOD.shape[0]], dtype=np.float32
             )
             base_price = np.zeros([len(tickers), single_EOD.shape[0]], dtype=np.float32)
+    
         for row in range(single_EOD.shape[0]):
             if abs(single_EOD[row][-1] + 1234) < 1e-8:
                 masks[index][row] = 0.0
@@ -44,6 +44,7 @@ def load_EOD_data(data_path, tickers, steps=1):
 
 
 def load_relation_data(relation_file):
+
     relation_encoding = np.load(relation_file)
     # TEMPORÁRIO: mudar entrada do belga depois
     relation_encoding = np.moveaxis(relation_encoding, 0, -1)

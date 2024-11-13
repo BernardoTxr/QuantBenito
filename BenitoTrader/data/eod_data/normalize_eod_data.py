@@ -62,7 +62,6 @@ for ticker in tickers[0]:
 
     # Criar um DataFrame para as novas linhas
     new_df = pd.DataFrame(new_rows)
-
     # para cada ticker, verifica-se se há data em open_days entre initial e final date que não está em eod
     # se houver, pule o ticker e imprima o ticker
 
@@ -99,8 +98,8 @@ for ticker in tickers[0]:
     eod_ma = eod_ma.fillna(-1234)
 
     # printa se eod_ma tem menos que 2236 linhas
-    # if len(eod_ma) < 2236:
-    # print(f"{ticker} tem menos que 2236 linhas")
+    if len(eod_ma) < 2236:
+        print(f"{ticker} tem menos que 2236 linhas")
 
     # descarta as primeiras 30 linhas
     eod_ma = eod_ma[30:]
