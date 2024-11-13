@@ -14,7 +14,7 @@ eod_data_path = "data/eod_data/ibovespa_data/"
 output_eod_data_path = (
     "data/eod_data/ibovespa_normalized_data/5_feature/"  # ou 1_feature
 )
-tickers_path = "data/tickers_completo.csv"
+tickers_path = "data/tickers.csv"
 open_days_path = "data/open_days.csv"
 date_format = "%Y-%m-%d %H:%M:%S"
 
@@ -59,19 +59,20 @@ for ticker in tickers[0]:
                         "MA_30": -1234,
                     }
                 )
-    
+
     # Criar um DataFrame para as novas linhas
     new_df = pd.DataFrame(new_rows)
     # para cada ticker, verifica-se se há data em open_days entre initial e final date que não está em eod
     # se houver, pule o ticker e imprima o ticker
 
-    for date in open_days[0]:
-        if date not in eod["Date"].values:
-            if date >= initial_date and date <= final_date:
-                print(f"{ticker} não tem a data {date}")
-                tickers_faltando.append(ticker)
-                break
-
+    """
+        for date in open_days[0]:
+            if date not in eod["Date"].values:
+                if date >= initial_date and date <= final_date:
+                    print(f"{ticker} não tem a data {date}")
+                    tickers_faltando.append(ticker)
+                    break
+    """
     # calcula as médias móveis
     eod_ma = calculate_moving_averages(eod)
     eod_ma = eod_ma[["Date", "Close", "MA_5", "MA_10", "MA_20", "MA_30"]]
@@ -122,5 +123,5 @@ for ticker in tickers[0]:
         tickers_completos.append(ticker)
 
 # save normalization_dict
-with open("data/eod_data/normalization_dict.json", "w") as f:
-    json.dump(normalization_dict, f)
+# with open("data/eod_data/normalization_dict.json", "w") as f:
+# json.dump(normalization_dict, f)
