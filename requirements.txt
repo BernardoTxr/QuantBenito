@@ -1,0 +1,10 @@
+# Main training, backtesting, and data-preparation scripts.
+# The original hackathon environment was not locked.
+torch
+numpy
+pandas
+PyYAML
+tqdm
+matplotlib
+yfinance
+scikit-learn
