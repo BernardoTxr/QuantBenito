@@ -112,7 +112,8 @@ def get_batch(offset=None):
 
 
 # Carregar modelo
-model = torch.load(model_path, weights_only=False)
+# Backtesting constructs CPU tensors; also support checkpoints trained on CUDA.
+model = torch.load(model_path, map_location="cpu", weights_only=False)
 model.eval()
 
 # Carregar dados adicionais
